@@ -9,8 +9,17 @@ def _():
     import marimo as mo
     import polars as pl
     import altair as al
+    import numpy as np
 
-    return mo, pl
+    return mo, np, pl
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Je répertorie les fichiers sources de données
+    """)
+    return
 
 
 @app.cell
@@ -23,50 +32,53 @@ def _():
     return file1, file2, file3, file4, file5
 
 
-@app.cell
-def _(pl):
-    # tentative d'aller chercher une liste de pays cohérente sur le site de la banque mondiale...liste qui s'évère en core plus large que la liste du CSV EdStatsCountry, donc elle ne me sert à rien
-    df_countries = pl.read_excel("data_src/CLASS_2026_10_08.xlsx", columns=[0,1])
-    codes_ok = df_countries.get_column("Code")
-    codes_ok
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     # Partie 1
     ## 1) Appréhender les jeux de données
-    - sens d'une ligne (= entrée = record = "individu" dans un échantillon statistique: ici indépendant entre eux)
+    - ligne = "entrée" = "individu" d'un échantillon statistique. Dans notre cas, les individus semblent indépendants entre eux (= chaque ligne est auto-portante)
     - dimension
-    - type (quantitatif: continu ou discret, qualitatif=catégoriel: nominal=nominatif ou ordinal=hiérarchisé)
-    - redondance
-    - complétude
+    - type des caractéristiques (= colonnes):
+        - quantitatif:
+            - continu
+            - discret
+        - qualitatif = catégoriel:
+            - nominal = nominatif
+            - ordinal = hiérarchisé
+    - redondance: individus strictement équivalents
+    - complétude: nombre de données manquantes
     - statistiques (min, max, moyenne, médiane, distribution)
+
+    ## Choix
+    - les colonnes vides sont systématiquement supprimées
     """)
     return
 
 
 @app.cell
 def _(pl):
+    # fonction d'élagage des colonnes
     def filter_invalid_columns(df: pl.DataFrame, nc_max: float) -> pl.DataFrame:
         "keep the columns with a null count <= nc_max %"
         return df.select([col.name for col in df.null_count() <= df.height * nc_max / 100 if col.item()])
 
-    return (filter_invalid_columns,)
+    return
 
 
 @app.cell(hide_code=True)
 def _(file1, mo):
     mo.md(rf"""
-    **fichier: {file1}**
-    - ligne = pays
-    - pas de doublon (= pas d'individus dupliqués = pas de lignes identiques)
+    ## **fichier: {file1}**
+
+    contenu métier:
+    - individu = pays
+    - caractéristiques = métadonnées (date, type, méthodologie, etc) à propos de métriques générales sur le pays qui ne sont pas contenues dans cette table
+    - ces métadonnées sont principalement qualitatives
+
+    contenu statistique:
     - dernière colonne vide
     - beaucoup de colonnes contenant de nombreuses valeurs manquantes
-
-    ## Choix
-    - les colonnes contenant plus du quart de données manquantes sont considérées comme inutilisables
     """)
     return
 
@@ -80,24 +92,35 @@ def _(file1, pl):
 
 @app.cell
 def _(df_country):
+    df_country.is_duplicated().any()
+    return
+
+
+@app.cell
+def _(df_country):
     df_country.describe()
     return
 
 
 @app.cell
-def _(df_country, filter_invalid_columns):
-    df_country_goodcols = filter_invalid_columns(df_country, 75)
-    df_country_goodcols
-    return (df_country_goodcols,)
+def _(df_country, pl):
+    df_country_clean_cols = df_country[:, df_country.select(~pl.all().is_null().all()).to_numpy().flatten()]
+    return (df_country_clean_cols,)
 
 
 @app.cell(hide_code=True)
 def _(file2, mo):
     mo.md(rf"""
-    **fichier: {file2}**
-    - ligne = pays
+    ## **fichier: {file2}**
+
+    contenu métier:
+    - individu = pays
+    - caractéristiques = nom et description d'indicateurs 
+
+    contenu statistique:
     - pas de doublon
-    - dernière colonne vide: retirée
+    - dernière colonne vide
+    - sinon toutes les colonnes sont pleines
     """)
     return
 
@@ -110,9 +133,8 @@ def _(file2, pl):
 
 
 @app.cell
-def _(df_country_ser, pl):
-    # Quelles sont les descriptions qui ne sont pas des sources ?
-    df_country_ser.select("DESCRIPTION").unique().filter(~pl.all().str.contains("Data sources"))
+def _(df_country_ser):
+    df_country_ser.is_duplicated().any()
     return
 
 
@@ -123,19 +145,23 @@ def _(df_country_ser):
 
 
 @app.cell
-def _(df_country_ser):
-    df_country_ser_good_cols = df_country_ser.drop("")
-    df_country_ser_good_cols
-    return (df_country_ser_good_cols,)
+def _(df_country_ser, pl):
+    df_country_ser_clean_cols = df_country_ser[:, df_country_ser.select(~pl.all().is_null().all()).to_numpy().flatten()]
+    return (df_country_ser_clean_cols,)
 
 
 @app.cell(hide_code=True)
 def _(file3, mo):
     mo.md(rf"""
-    **fichier: {file3}**
-    - ligne = indicateur
+    ## **fichier: {file3}**
+
+    contenu métier:
+    - individus = indicateurs
+    - caractéristiques = noms + valeurs
+
+    contenu statistique:
     - pas de doublon
-    - dernière colonne vide: retirée
+    - dernière colonne vide
 
     ## Choix
     - les colonnes ne contenant que des données manquantes sont considérées comme inutilisables. Je garde toutes les années avec au moins 1 indicateur présent, car il pourrait se révéler intéressant par la suite (on verra au moment du filtrage métier)
@@ -150,9 +176,15 @@ def _():
 
 @app.cell
 def _(file3, pl):
-    df_stats_data = pl.read_csv(file3, null_values="", infer_schema_length=10000)
+    df_stats_data = pl.read_csv(file3, null_values="", infer_schema_length=500_000)
     df_stats_data
     return (df_stats_data,)
+
+
+@app.cell
+def _(df_stats_data):
+    df_stats_data.is_duplicated().any()
+    return
 
 
 @app.cell
@@ -162,26 +194,23 @@ def _(df_stats_data):
 
 
 @app.cell
-def _(df_stats_data):
-    # Quelle est la répartition du pourcentage de données indisponibles sur toutes les années référencées ?
-    (df_stats_data.null_count()/df_stats_data.height * 100).transpose().describe([0.05, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.75, 0.99])
-    return
-
-
-@app.cell
-def _(df_stats_data, filter_invalid_columns):
-    df_stats_data_good_cols = filter_invalid_columns(df_stats_data, 99.99)
-    df_stats_data_good_cols
-    return (df_stats_data_good_cols,)
+def _(df_stats_data, pl):
+    df_stats_data_clean_cols = df_stats_data[:, df_stats_data.select(~pl.all().is_null().all()).to_numpy().flatten()]
+    return (df_stats_data_clean_cols,)
 
 
 @app.cell(hide_code=True)
 def _(file4, mo):
     mo.md(rf"""
-    **fichier: {file4}**
-    - ligne = série de données (identifiée par code + année)
+    ## **fichier: {file4}**
+
+    contenu métier:
+    - lignes = identifiants de séries de données
+    - caractéristiques = code, année, description
+
+    contenu statistique:
     - pas de doublons
-    - dernière colonne vide: retirée
+    - dernière colonne vide
     """)
     return
 
@@ -195,22 +224,34 @@ def _(file4, pl):
 
 @app.cell
 def _(df_stats_fn):
-    df_stats_fn.describe()
+    df_stats_fn.is_duplicated().any()
     return
 
 
 @app.cell
 def _(df_stats_fn):
-    df_stats_fn_good_cols = df_stats_fn.drop("")
-    return (df_stats_fn_good_cols,)
+    df_stats_fn.describe()
+    return
+
+
+@app.cell
+def _(df_stats_fn, pl):
+    df_stats_fn_clean_cols = df_stats_fn[:, df_stats_fn.select(~pl.all().is_null().all()).to_numpy().flatten()]
+    return (df_stats_fn_clean_cols,)
 
 
 @app.cell(hide_code=True)
 def _(file5, mo):
     mo.md(rf"""
-    **fichier: {file5}**
-    - ligne = indicateur
+    ## **fichier: {file5}**
+
+    contenu métier:
+    - lignes = indicateur
+    - caractéristiques = descriptions et méthodes
+
+    contenu statistique:
     - pas de doublons
+    - de nombreuses colonnes quasiment vide (> 99% de données manquantes)
 
     ## Choix
 
@@ -228,14 +269,26 @@ def _(file5, pl):
 
 @app.cell
 def _(df_stats_series):
+    df_stats_series.is_duplicated().any()
+    return
+
+
+@app.cell
+def _(df_stats_series):
     df_stats_series.describe()
     return
 
 
 @app.cell
-def _(df_stats_series, filter_invalid_columns):
-    df_stats_series_good_cols = filter_invalid_columns(df_stats_series, 99)
-    df_stats_series_good_cols
+def _(df_stats_series, pl):
+    df_stats_series_clean_cols = df_stats_series[:, df_stats_series.select(~pl.all().is_null().all()).to_numpy().flatten()]
+    df_stats_series_clean_cols
+    return (df_stats_series_clean_cols,)
+
+
+@app.cell
+def _(df_stats_series_clean_cols):
+    df_stats_series_clean_cols.describe()
     return
 
 
@@ -249,10 +302,18 @@ def _(mo):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Par filtrage
+    """)
+    return
+
+
 @app.cell
-def _(df_country_goodcols, pl):
+def _(df_country_clean_cols, pl):
     # trouver les entrées ne correspondant pas à des pays dans la table référençant les pays, et en extraire les codes correspondant
-    fakes_countries = df_country_goodcols.filter(
+    fakes_countries = df_country_clean_cols.filter(
         pl.col("Region").is_null(),
         pl.col("Currency Unit").is_null(),
         ~pl.col("Short Name").str.contains("Nauru")
@@ -263,59 +324,104 @@ def _(df_country_goodcols, pl):
 
 @app.cell
 def _(
-    df_country_ser_good_cols,
-    df_stats_data_good_cols,
-    df_stats_fn_good_cols,
+    df_country_ser_clean_cols,
+    df_stats_data_clean_cols,
+    df_stats_fn_clean_cols,
     fakes_countries,
 ):
     # Y-a-t-il des tables qui contiennent des faux pays en plus de la table référençant les pays ?
-    print(df_country_ser_good_cols.select("CountryCode").to_series().is_in(fakes_countries.implode()).any())
-    print(df_stats_data_good_cols.select("Country Code").to_series().is_in(fakes_countries.implode()).any())
-    print(df_stats_fn_good_cols.select("CountryCode").to_series().is_in(fakes_countries.implode()).any())
+    print(df_country_ser_clean_cols.select("CountryCode").to_series().is_in(fakes_countries.implode()).any())
+    print(df_stats_data_clean_cols.select("Country Code").to_series().is_in(fakes_countries.implode()).any())
+    print(df_stats_fn_clean_cols.select("CountryCode").to_series().is_in(fakes_countries.implode()).any())
     return
 
 
 @app.cell
-def _(df_country_goodcols, fakes_countries, pl):
+def _(df_country_clean_cols, fakes_countries, pl):
     # Supprimer les lignes correspondants à ces faux pays dans les autres tableaux qui les contiennent
-    df_country_clean = df_country_goodcols.filter(~pl.col("Country Code").is_in(fakes_countries.implode()))
+    df_country_clean = df_country_clean_cols.filter(~pl.col("Country Code").is_in(fakes_countries.implode()))
+    df_country_clean
+    return (df_country_clean,)
+
+
+@app.cell
+def _(df_stats_data_clean_cols, fakes_countries, pl):
+    df_stats_data_clean = df_stats_data_clean_cols.filter(~pl.col("Country Code").is_in(fakes_countries.implode()))
+    df_stats_data_clean
+    return (df_stats_data_clean,)
+
+
+@app.cell
+def _(df_stats_fn_clean_cols, fakes_countries, pl):
+    df_stats_fn_clean = df_stats_fn_clean_cols.filter(~pl.col("CountryCode").is_in(fakes_countries.implode()))
+    df_stats_fn_clean
+    return (df_stats_fn_clean,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Par jointure
+    """)
+    return
+
+
+@app.cell
+def _(df_country_clean):
+    # Rappel de la table avec les bons pays
     df_country_clean
     return
 
 
 @app.cell
-def _(df_stats_data_good_cols, fakes_countries, pl):
-    df_stats_data_clean = df_stats_data_good_cols.filter(~pl.col("Country Code").is_in(fakes_countries.implode()))
-    df_stats_data_clean
+def _(df_country_clean_cols, df_country_ser_clean_cols):
+    # Nettoyage des tables avec des faux pays par jointure avec la table qui ne présente que des bons pays
+    df_country_ser_clean_join = df_country_ser_clean_cols.join(df_country_clean_cols, left_on="CountryCode", right_on="Country Code")
+    df_country_ser_clean_join
     return
 
 
 @app.cell
-def _(df_stats_fn_good_cols, fakes_countries, pl):
-    df_stats_fn_clean = df_stats_fn_good_cols.filter(~pl.col("CountryCode").is_in(fakes_countries.implode()))
-    df_stats_fn_clean
-    return
-
-
-@app.cell
-def _(df_country_goodcols, df_country_ser_good_cols):
-    # Nettoyage des tables avec des faux pays par jointure "inner" avec la table des pays-séries qui n'a que des bons pays
-    df_country_clean_join = df_country_ser_good_cols.join(df_country_goodcols, left_on="CountryCode", right_on="Country Code")
-    df_country_clean_join
-    return
-
-
-@app.cell
-def _(df_country_ser_good_cols, df_stats_data_good_cols):
-    df_stats_data_clean_join = df_country_ser_good_cols.join(df_stats_data_good_cols, left_on="CountryCode", right_on="Country Code")
+def _(df_country_clean, df_stats_data_clean_cols):
+    df_stats_data_clean_join = df_stats_data_clean_cols.join(df_country_clean, on="Country Code")
     df_stats_data_clean_join
+    return (df_stats_data_clean_join,)
+
+
+@app.cell
+def _(df_country_clean, df_stats_fn_clean_cols):
+    df_stats_fn_clean_join = df_stats_fn_clean_cols.join(df_country_clean, left_on="CountryCode", right_on="Country Code")
+    df_stats_fn_clean_join
+    return (df_stats_fn_clean_join,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Les tables de données statistiques et de pied de page filtrées par jointure ont moins d'individus que leurs équivalents filtrés directement avec la liste des faux pays
+    """)
     return
 
 
 @app.cell
-def _(df_country_ser_good_cols, df_stats_data_good_cols):
-    df_stats_fn_clean_join = df_country_ser_good_cols.join(df_stats_data_good_cols, left_on="CountryCode", right_on="Country Code")
-    df_stats_fn_clean_join
+def _(df_stats_fn_clean, df_stats_fn_clean_join, pl):
+    df_stats_fn_clean.filter(~pl.col("CountryCode").is_in(df_stats_fn_clean_join["CountryCode"].implode()))
+    return
+
+
+@app.cell
+def _(df_stats_data_clean, df_stats_data_clean_join, pl):
+    df_stats_data_clean.filter(~pl.col("Country Code").is_in(df_stats_data_clean_join["Country Code"].implode()))
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Les British Virgin Islands sont absentes de la table des pays et des codes d'indicateurs pour ces différents pays.
+    ### On les trouve cependant dans les tables de données statistiques et de pied de page.
+    ### J'utilise désormais les tables filtrées à partir de la liste des faux pays, car elle contiennent le maximum d'information
+    """)
     return
 
 
@@ -323,7 +429,7 @@ def _(df_country_ser_good_cols, df_stats_data_good_cols):
 def _(mo):
     mo.md(r"""
     # Partie 2
-    ## Identifier la donnée d'intérêt
+    ## Identifier la donnée pertinente
     - identifier les catégories métier en lien avec l'objectif
     - filtrer la donnée pour ne garder que ce qui permet de trouver une réponse à l'objectif (peut être fait avant le filtre métier ; à justifier quoi qu'il arrive)
     - filter la donnée pour ne garder que les indicateurs suffisamment complets pour donner suffisamment de visibilité
@@ -332,8 +438,530 @@ def _(mo):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## filtrage par indicateurs métier
+    """)
+    return
+
+
 @app.cell
-def _():
+def _(df_stats_series_clean_cols):
+    df_stats_series_clean_cols["Topic"].value_counts().sort("count")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Liste de sujets supprimés : raisons
+    - Learning outcomes : indicateurs trop précis, il nous faut des métriques déjà agrégées en terme de performances des élèves
+    - education equality : nous ne faisons pas de charité (et j'ai envie de finir ce projet plus rapidement)
+    - Primary : Nous visons les personnes que nous pouvons situer dans leur parcours au sein du upper secondary et du tertiary
+    - Literacy : Nous supposons que les personnes ayant atteint le niveau lower secondary sont lettrés, donc nous n'avons pas d'intérêt pour les données d'alphabétisation
+    - tout ce qui ne nous indique rien sur les personnes lettrées, en capacité de chercher des cours en ligne niveau lycée (upper secondary) et université (tertiary) :
+        - early childhood education
+        - education management information system
+        - Student assessment
+        - Pre-primary
+        - Workforce development
+        - Early Child development
+        - Social protection & Labor
+        - School health & School feeding
+    - SABER : Seul le sujet "Workforce development" nous intéresse, pour identifier le niveau d'incitation à la formation professionelle. En dehors de celui-ci, les indicateurs SABER semblent évaluer le niveau des efforts humains, organisationnels et financiers pour l'éducation au sein des établissements scolaires conventionnels. Ils ne nous intéressent pas directement, car nous proposons une éducation à distance, indépendante du système scolaire en place.
+    - En regardant de plus près, Laber, EMIS et Background ne nous apprennent rien d'intéressant non plus
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(df_stats_series_clean_cols, mo):
+    mo.md(rf"""
+    **Jeu de données initial:**
+    {df_stats_series_clean_cols.height} indicateurs
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_clean_cols, pl):
+    df_stats_series_curated_topics = df_stats_series_clean_cols.remove(
+        pl.col("Topic").str.contains("Learning Outcomes") |
+        pl.col("Topic").str.contains("Education Equality") |
+        pl.col("Topic").str.contains("Primary") |
+        pl.col("Topic").str.contains("Literacy") |
+        pl.col("Topic").str.contains("Early Childhood Education") |
+        pl.col("Topic").str.contains("Student Assessment") |
+        pl.col("Topic").str.contains("Pre-primary") |
+        (pl.col("Topic").str.contains("SABER") & ~pl.col("Topic").str.contains("Workforce")) |
+        pl.col("Topic").str.contains("Laber") |
+        pl.col("Topic").str.contains("EMIS") |
+        pl.col("Topic").str.contains("Background") |
+        pl.col("Topic").str.contains("Early Child Development") |
+        pl.col("Topic").str.contains("Social Protection") |
+        pl.col("Topic").str.contains("School Health and School Feeding")
+    )
+    df_stats_series_curated_topics.height
+    return (df_stats_series_curated_topics,)
+
+
+@app.cell(hide_code=True)
+def _(df_stats_series_curated_topics, mo):
+    mo.md(rf"""
+    **Après filtrage des catégories:**
+    {df_stats_series_curated_topics.height} indicateurs
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics):
+    df_stats_series_curated_topics["Topic"].value_counts().sort("count")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Liste d'indicateurs gardés au sein des sujets gardés
+
+    **Sujet: Attainment**
+
+    ce qui nous intéresse:
+    - les personnes de 15 à 39 ans, les autres ayant moins de chance d'être disponibles pour suivre des études ou de se réorienter
+    - les personnes ayant acquis le niveau lycée (upper secondary) ou universitaire (tertiary)
+    - projections sur le nombre de personnes ayant fini le lower secondary
+
+    **Verdict:**
+    9 indicateurs retenus sur le nombre de personnes en capacité de suivre les cours que nous proposons
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_attainment = df_stats_series_curated_topics.filter(
+        pl.col("Topic") == "Attainment"
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male|incomplete|years|lower|no education|primary"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("secondary|population"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("15-19") |
+        pl.col("Indicator Name").str.to_lowercase().str.contains("20-39")
+    )
+    df_stats_series_curated_attainment
+    return (df_stats_series_curated_attainment,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Secondary**
+
+    ce qui nous intéresse:
+    - nombre (relatif/absolu) de diplômés
+    - indépendant du sexe
+    - indépendant de l'orientation (pro, general)
+    - indépendant du type d'établissement (public, privé)
+
+    **Verdict:**
+    Rien d'intéressant, sujet entièrement filtré
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("secondary")
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male|gender|vocational|public|private|general"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("upper")
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Tertiary**
+
+    même chose que pour le sujet "Secondary"
+
+    **Verdict:**
+    indicateur retenu:
+    - Nombre de diplômés d'université
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_tertiary = df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("tertiary")
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male|gender|vocational|public|private|general|program"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("grad")
+    )
+    df_stats_series_curated_tertiary
+    return (df_stats_series_curated_tertiary,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Post-secondary, non tertiary**
+
+    même chose que pour le sujet "Secondary"
+
+    **Verdict:** rien d'intéressant, sujet entièrement filtré
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("post-secondary")
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male")
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Population**
+
+    ce qui nous intéresse:
+    - population des personnes avec un niveau lycée ou université, en âge de suivre des études ou de se reconvertir
+    - population diplômée niveau lycée ou université
+
+    **Verdict:**
+    indicateurs retenus:
+    - 1 pour le nombre de personnes entre 15 et 24 ans
+    - 3 pour le nombre de personnes en âge de poursuivre des études au lycée (upper secondary) ou à l'université (post-secondary, tertiary)
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_population = df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("population"),
+        ~pl.col("Topic").str.to_lowercase().str.contains("health"),
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("upper secondary|tertiary|15-24")
+    )
+    df_stats_series_curated_population
+    return (df_stats_series_curated_population,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Teachers**
+
+    ce qui nous intéresse:
+    - salaire des profs, pour connaitre le coût de recrutement sur place
+    - niveau de qualification des profs, et rapport entre élèves et profs qualifiés, pour évaluer la compétitivité de nos cours en ligne
+
+    **Verdict:** indicateurs retenus:
+    - 1 pour les salaires annuels à l'entrée dans la profession, niveau lycée
+    - 3 pour le taux de profs qualifiés/formés, niveau lycée
+    - 2 pour le ratio élèves-profs qualifiés/formés
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_teachers = df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("teachers"),
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male|primary|lower secondary|gender"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("qualified|trained|starting salary"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("upper")    
+    )
+    df_stats_series_curated_teachers
+    return (df_stats_series_curated_teachers,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Expenditures**
+
+    ce qui nous intéresse:
+    - ce qui concerne principalement l'éducation niveau lycée et université
+    - effort de dépenses dans l'éducation
+
+    **Verdict:** indicateurs retenus
+    - 1 pour les dépenses liées à l'éducation en pourcentage du PIB
+    - 2 pour les dépenses par étudiant niveau lycée + université, en pourcentage du PIB par habitant
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_expenditures = df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("expenditures"),
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male|primary|lower secondary|gender"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("gdp"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("on education|per upper secondary student | per tertiary student")
+    )
+    df_stats_series_curated_expenditures
+    return (df_stats_series_curated_expenditures,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Health**
+
+    ce qui nous intéresse:
+    - les conditions de santé des personnes avec un niveau lycée ou université, en âge de suivre des études ou de se reconvertir
+
+    **Verdict:** pas de données intéressante sur la santé des personnes, mais plutôt 2 indicateurs de population, 1 statique et 1 dynamique, à ajouter aux indicateurs retenus pour le sujet "Population":
+    - 1 pour la population des 15-64 ans
+    - 1 pour l'augmentation de la population totale
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_health = df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("health"),
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male"),
+        pl.col("Indicator Name").str.to_lowercase().str.contains("15-64, total|growth")
+    )
+    df_stats_series_curated_health
+    return (df_stats_series_curated_health,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Economy, infrastructures and communication + workforce development**
+
+    ce qui nous intéresse:
+    - ce qui concerne les personnes avec un niveau lycée ou université, en âge de suivre des études ou de se reconvertir
+    - le niveau de vie
+    - le niveau de numérisation
+    - le niveau de connexion à internet
+
+    **Verdict:**
+    - 2 indicateurs de numérisation et connexion à internet
+    - 2 indicateurs de niveau de vie
+    - 3 indicateurs SABER sur le niveau d'investissement dans la formation
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_std_of_living_and_training_effort = df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("economic|infrastructure|workforce")
+    ).filter(
+        pl.col("Indicator Name").str.to_lowercase().str.contains("computer|internet|gdp per capita \(current|gdp per capita, ppp \(current|workforce"),
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("lever")
+    )
+    df_stats_series_curated_std_of_living_and_training_effort
+    return (df_stats_series_curated_std_of_living_and_training_effort,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Table des indicateurs retenus
+    """)
+    return
+
+
+@app.cell
+def _(
+    df_stats_series_curated_attainment,
+    df_stats_series_curated_expenditures,
+    df_stats_series_curated_health,
+    df_stats_series_curated_population,
+    df_stats_series_curated_std_of_living_and_training_effort,
+    df_stats_series_curated_teachers,
+    df_stats_series_curated_tertiary,
+    pl,
+):
+    df_stats_series_curated = pl.concat(
+        [
+            df_stats_series_curated_attainment,
+            df_stats_series_curated_tertiary,
+            df_stats_series_curated_population,
+            df_stats_series_curated_teachers,
+            df_stats_series_curated_expenditures,
+            df_stats_series_curated_health,
+            df_stats_series_curated_std_of_living_and_training_effort
+        ]
+    )
+    df_stats_series_curated
+    return (df_stats_series_curated,)
+
+
+@app.cell(hide_code=True)
+def _(df_stats_series_curated, mo):
+    mo.md(rf"""
+    **Après filtrage des indicateurs:**
+    {df_stats_series_curated.height} indicateurs
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Filtrage par années d'intérêt:
+    - on garde les valeurs passées des années 2010 comme indicateurs les plus fiables pour le présent
+    - on ne regarde pas plus loin que les 20 prochaines années car le reste est à trop long terme pour se projeter
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_data_clean, np, pl):
+    # colonnes contenant les valeurs d'indicateurs par année
+    cols_years = np.array(df_stats_data_clean.select(pl.col(pl.Float64)).columns, dtype=int)
+
+    cols_years_of_interest = cols_years[(cols_years>=2010) & (cols_years<=2045)]
+
+    cols_years_of_interest = cols_years_of_interest.astype(str)
+
+    # colonnes contenant les caractéristiques qualitatives des indicateurs
+    cols_strings = np.array(df_stats_data_clean.select(pl.col(pl.String)).columns)
+
+    # Concaténation
+    cols_of_interest = np.concatenate([cols_strings, cols_years_of_interest])
+    cols_of_interest
+    return cols_of_interest, cols_years_of_interest
+
+
+@app.cell
+def _(cols_years_of_interest, df_stats_data_clean, pl):
+    df_stats_data_null_indicators = df_stats_data_clean.select(
+        pl.col(cols_years_of_interest).is_null().name.suffix("_is_null")
+    ).with_columns(
+        all_null = pl.all_horizontal(pl.all())
+    )
+
+    df_stats_data_null_indicators
+    return (df_stats_data_null_indicators,)
+
+
+@app.cell
+def _(
+    cols_of_interest,
+    df_stats_data_clean,
+    df_stats_data_null_indicators,
+    pl,
+):
+    df_stats_data_curated_years = df_stats_data_clean.select(
+        pl.col(cols_of_interest)
+    ).filter(~df_stats_data_null_indicators["all_null"])
+    df_stats_data_curated_years
+    return (df_stats_data_curated_years,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Assemblage des indicateurs intéressants ET qui portent sur la période d'intérêt dans une unique table
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_data_curated_years, df_stats_series_curated):
+    df_stats_curated_joined = df_stats_data_curated_years.join(df_stats_series_curated, on="Indicator Name")
+    df_stats_curated_joined
+    return (df_stats_curated_joined,)
+
+
+@app.cell
+def _(df_stats_curated_joined):
+    df_stats_curated_joined["Country Name"].value_counts().sort("count")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Sélectionner les indicateurs par une méthode statistique
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Taux de valeurs renseigné par année:**
+
+    en dehors de 2016, l'année probable d'assemblage de ce jeu de données, les années 2000 et 2010 voient quasiment toutes 15% ou plus de valeurs renseignées
+
+    les maximums sont pour les années 2000, 2005 et 2010 (seule année, avec 2015, qui cumule données passées et projections)
+
+    les projections (années 2020 à 2100, 2010 et 2015 exclues, voient toutes 6.4% de valeurs renseignées)
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_data_clean, pl):
+    df_percentage_non_null_per_year = (df_stats_data_clean.select(
+        pl.col(pl.Float64).null_count() / df_stats_data_clean.height * 100) - 100) * (-1)
+
+    df_percentage_non_null_per_year.transpose(include_header=True, header_name="year", column_names=["present_value (%)"]).sort("present_value (%)")
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Taux d'année avec valeurs renseignée par indicateur:**
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_data_clean, pl):
+    df_stats_data_clean.select(
+        pl.col("Country Name", "Indicator Name"),
+        pl.col(pl.Float64)
+    )
+    return
+
+
+app._unparsable_cell(
+    r"""
+    df_stats_data_clean.select(
+        pl.col(pl.String),
+        pl.col(pl.Float64).is_null().name.suffix("_is_null")
+    ).group_by(
+        pl.col("Indicator Name")
+    ).agg(
+        pl.col(pl.Boolean).sum() == 
+    )
+    """,
+    name="_"
+)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Rassembler toutes les informations dans une seule table
+    """)
     return
 
 
@@ -347,6 +975,11 @@ def _(mo):
     - Préparer une présentation pour la narration basée sur les données
     - Organiser le code dans un projet reproductible
     """)
+    return
+
+
+@app.cell
+def _():
     return
 
 
