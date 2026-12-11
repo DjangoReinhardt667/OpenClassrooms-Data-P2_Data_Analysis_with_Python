@@ -10,6 +10,7 @@ def _():
     import polars as pl
     import altair as al
     import numpy as np
+    import pandas as pd
 
     return mo, np, pl
 
@@ -139,6 +140,13 @@ def _(df_country_ser):
 
 
 @app.cell
+def _(df_country_ser, pl):
+    # Quelles sont les descriptions qui ne sont pas des sources ?
+    df_country_ser.select("DESCRIPTION").unique().filter(~pl.all().str.contains("Data sources"))
+    return
+
+
+@app.cell
 def _(df_country_ser):
     df_country_ser.describe()
     return
@@ -190,6 +198,13 @@ def _(df_stats_data):
 @app.cell
 def _(df_stats_data):
     df_stats_data.describe()
+    return
+
+
+@app.cell
+def _(df_stats_data):
+    # Quelle est la répartition du pourcentage de données indisponibles sur toutes les années référencées ?
+    (df_stats_data.null_count()/df_stats_data.height * 100).transpose().describe([0.05, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.75, 0.99])
     return
 
 
@@ -252,10 +267,6 @@ def _(file5, mo):
     contenu statistique:
     - pas de doublons
     - de nombreuses colonnes quasiment vide (> 99% de données manquantes)
-
-    ## Choix
-
-    Toutes les colonnes avec 99% ou plus de données manquantes sont supprimées
     """)
     return
 
@@ -425,6 +436,16 @@ def _(mo):
     return
 
 
+@app.cell
+def _(df_stats_data_clean, df_stats_series_clean_cols, pl):
+    # Je regarde les indicateurs présents dans la table des séries qui ne le sont pas dans celle des données
+    df_stats_series_clean_cols.filter(
+        ~pl.col("Indicator Name").is_in(df_stats_data_clean["Indicator Name"].implode())
+    )
+    # C'est à titre purement indicatif car c'est la table des données qui contient ce qui nous intéresse pour répondre à la problématique
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -441,7 +462,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## filtrage par indicateurs métier
+    ## A. Filtrage par indicateurs métier
     """)
     return
 
@@ -449,6 +470,13 @@ def _(mo):
 @app.cell
 def _(df_stats_series_clean_cols):
     df_stats_series_clean_cols["Topic"].value_counts().sort("count")
+    return
+
+
+@app.cell
+def _(df_stats_series_clean_cols, pl):
+    # Je regarde en quoi consiste les catégories "EMIS", "Laber" et "background"
+    df_stats_series_clean_cols.filter(pl.col("Topic").str.contains("EMIS|Laber|Background"))
     return
 
 
@@ -515,12 +543,6 @@ def _(df_stats_series_curated_topics, mo):
     return
 
 
-@app.cell
-def _(df_stats_series_curated_topics):
-    df_stats_series_curated_topics["Topic"].value_counts().sort("count")
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -553,20 +575,32 @@ def _(df_stats_series_curated_topics, pl):
     return (df_stats_series_curated_attainment,)
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **Sujet: Secondary**
+@app.cell
+def _(df_stats_series_clean_cols, pl):
+    df_stats_series_clean_cols.filter(
+        pl.col("Topic").str.contains("SABER")
+    ).filter(
+        ~pl.col("Indicator Name").str.contains("Lever")
+    )
+    return
 
-    ce qui nous intéresse:
-    - nombre (relatif/absolu) de diplômés
-    - indépendant du sexe
-    - indépendant de l'orientation (pro, general)
-    - indépendant du type d'établissement (public, privé)
 
-    **Verdict:**
-    Rien d'intéressant, sujet entièrement filtré
-    """)
+@app.cell
+def _(df_stats_series_clean_cols, pl):
+    df_stats_series_clean_cols.filter(
+        pl.col("Topic").str.contains("Laber")
+    )
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics):
+    df_stats_series_curated_topics["Topic"].value_counts().sort("count")
     return
 
 
@@ -610,28 +644,6 @@ def _(df_stats_series_curated_topics, pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    **Sujet: Post-secondary, non tertiary**
-
-    même chose que pour le sujet "Secondary"
-
-    **Verdict:** rien d'intéressant, sujet entièrement filtré
-    """)
-    return
-
-
-@app.cell
-def _(df_stats_series_curated_topics, pl):
-    df_stats_series_curated_topics.filter(
-        pl.col("Topic").str.to_lowercase().str.contains("post-secondary")
-    ).filter(
-        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male")
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     **Sujet: Population**
 
     ce qui nous intéresse:
@@ -657,6 +669,34 @@ def _(df_stats_series_curated_topics, pl):
     )
     df_stats_series_curated_population
     return (df_stats_series_curated_population,)
+
+
+@app.cell
+def _(df_stats_series_clean_cols, pl):
+    df_stats_series_clean_cols.filter(pl.col("Topic").str.contains("Background"))
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Sujet: Post-secondary, non tertiary**
+
+    même chose que pour le sujet "Secondary"
+
+    **Verdict:** rien d'intéressant, sujet entièrement filtré
+    """)
+    return
+
+
+@app.cell
+def _(df_stats_series_curated_topics, pl):
+    df_stats_series_curated_topics.filter(
+        pl.col("Topic").str.to_lowercase().str.contains("post-secondary")
+    ).filter(
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("male")
+    )
+    return
 
 
 @app.cell(hide_code=True)
@@ -777,6 +817,15 @@ def _(df_stats_series_curated_topics, pl):
 
 
 @app.cell(hide_code=True)
+def _(df_stats_series_curated, mo):
+    mo.md(rf"""
+    **Après filtrage des indicateurs:**
+    {df_stats_series_curated.height} indicateurs
+    """)
+    return
+
+
+@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     ### Table des indicateurs retenus
@@ -811,158 +860,379 @@ def _(
 
 
 @app.cell(hide_code=True)
-def _(df_stats_series_curated, mo):
-    mo.md(rf"""
-    **Après filtrage des indicateurs:**
-    {df_stats_series_curated.height} indicateurs
-    """)
-    return
-
-
-@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Filtrage par années d'intérêt:
-    - on garde les valeurs passées des années 2010 comme indicateurs les plus fiables pour le présent
-    - on ne regarde pas plus loin que les 20 prochaines années car le reste est à trop long terme pour se projeter
+    ### Tables des données passées et des projections
+
+    On sépare la table des données en deux tables.
+    En effet, certains indicateurs sont uniquement historiques (de 1972 à 2016), tandis que d'autres sont uniquement des projections (de 2020 à 2100). Les années 2010 et 2015 contiennent des données historiques et de projection. Je choisis de garder:
+    - d'un côté le passé proche, de 2010 à 2016 (on retire donc les données de projection de 2010 et 2015), pour analyser les valeurs les plus récentes disponibles, et donc les plus représentatives de l'état actuel du monde
+    - de l'autre les 20 prochaines années, pour ne pas analyser un futur à trop long terme, l'incertitude des projections et des ambitions de l'entreprise ne faisant qu'augmenter à mesure qu'on avance dans le temps
     """)
     return
 
 
 @app.cell
 def _(df_stats_data_clean, np, pl):
-    # colonnes contenant les valeurs d'indicateurs par année
+    # --- colonnes contenant les valeurs d'indicateurs par année ---
     cols_years = np.array(df_stats_data_clean.select(pl.col(pl.Float64)).columns, dtype=int)
 
-    cols_years_of_interest = cols_years[(cols_years>=2010) & (cols_years<=2045)]
+    # Le passé jusqu'à l'année d'assemblage du jeu de données
+    cols_of_interest_past = cols_years[(cols_years>=2010) & (cols_years<2020)].astype(str)
 
-    cols_years_of_interest = cols_years_of_interest.astype(str)
+    # Le futur à partir de nos jours (2026, donc on prend le point de départ le plus proche = 2025)
+    cols_of_interest_projection = cols_years[(cols_years>2020) & (cols_years <= 2045)].astype(str)
 
     # colonnes contenant les caractéristiques qualitatives des indicateurs
     cols_strings = np.array(df_stats_data_clean.select(pl.col(pl.String)).columns)
 
-    # Concaténation
-    cols_of_interest = np.concatenate([cols_strings, cols_years_of_interest])
-    cols_of_interest
-    return cols_of_interest, cols_years_of_interest
+    # --- création du masque pour séparer indicateurs historiques et indicateurs de projection ---
+    mask_projection_indicators = df_stats_data_clean.select(
+        ~pl.all_horizontal(pl.col(cols_of_interest_projection).is_null())
+    ).to_series()
 
-
-@app.cell
-def _(cols_years_of_interest, df_stats_data_clean, pl):
-    df_stats_data_null_indicators = df_stats_data_clean.select(
-        pl.col(cols_years_of_interest).is_null().name.suffix("_is_null")
-    ).with_columns(
-        all_null = pl.all_horizontal(pl.all())
+    # --- création du masque pour filtrer les indicateurs passés sans aucune valeur renseignée ---
+    mask_null_past_indicators = df_stats_data_clean.select(
+        at_least_one_non_null = pl.all_horizontal(pl.col(cols_of_interest_past).is_null())
+    ).to_series()
+    return (
+        cols_of_interest_past,
+        cols_of_interest_projection,
+        cols_strings,
+        mask_null_past_indicators,
+        mask_projection_indicators,
     )
 
-    df_stats_data_null_indicators
-    return (df_stats_data_null_indicators,)
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Table des données historiques, avec indicateurs vides filtrés**
+    """)
+    return
 
 
 @app.cell
 def _(
-    cols_of_interest,
+    cols_of_interest_past,
+    cols_strings,
     df_stats_data_clean,
-    df_stats_data_null_indicators,
+    mask_null_past_indicators,
+    mask_projection_indicators,
     pl,
 ):
-    df_stats_data_curated_years = df_stats_data_clean.select(
-        pl.col(cols_of_interest)
-    ).filter(~df_stats_data_null_indicators["all_null"])
-    df_stats_data_curated_years
-    return (df_stats_data_curated_years,)
+    df_stats_data_curated_past = df_stats_data_clean.select(
+        pl.col(cols_strings),
+        pl.col(cols_of_interest_past)
+    ).filter(
+        ~mask_projection_indicators,
+        ~mask_null_past_indicators,
+    )
+    df_stats_data_curated_past
+    return (df_stats_data_curated_past,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Table des données de projection**
+    """)
+    return
+
+
+@app.cell
+def _(
+    cols_of_interest_projection,
+    cols_strings,
+    df_stats_data_clean,
+    mask_projection_indicators,
+    pl,
+):
+    df_stats_data_curated_projection = df_stats_data_clean.select(
+        pl.col(cols_strings),
+        pl.col(cols_of_interest_projection)
+    ).filter(
+        mask_projection_indicators
+    )
+    df_stats_data_curated_projection
+    return (df_stats_data_curated_projection,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
     ### Assemblage des indicateurs intéressants ET qui portent sur la période d'intérêt dans une unique table
+
+    - une pour les données historiques
+    - une pour les données de projection
     """)
     return
 
 
 @app.cell
-def _(df_stats_data_curated_years, df_stats_series_curated):
-    df_stats_curated_joined = df_stats_data_curated_years.join(df_stats_series_curated, on="Indicator Name")
-    df_stats_curated_joined
-    return (df_stats_curated_joined,)
+def _(df_stats_data_curated_past, df_stats_series_curated):
+    df_stats_curated_joined_past = df_stats_data_curated_past.join(df_stats_series_curated, left_on="Indicator Code", right_on="Series Code")
+    df_stats_curated_joined_past
+    return
 
 
 @app.cell
-def _(df_stats_curated_joined):
-    df_stats_curated_joined["Country Name"].value_counts().sort("count")
+def _(df_stats_data_curated_projection, df_stats_series_curated):
+    df_stats_curated_joined_projection = df_stats_data_curated_projection.join(df_stats_series_curated, left_on="Indicator Code", right_on="Series Code")
+    df_stats_curated_joined_projection
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Sélectionner les indicateurs par une méthode statistique
+    ## B. filtrage par méthode statistique
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **Taux de valeurs renseigné par année:**
-
-    en dehors de 2016, l'année probable d'assemblage de ce jeu de données, les années 2000 et 2010 voient quasiment toutes 15% ou plus de valeurs renseignées
-
-    les maximums sont pour les années 2000, 2005 et 2010 (seule année, avec 2015, qui cumule données passées et projections)
-
-    les projections (années 2020 à 2100, 2010 et 2015 exclues, voient toutes 6.4% de valeurs renseignées)
-    """)
-    return
-
-
-@app.cell
 def _(df_stats_data_clean, pl):
-    df_percentage_non_null_per_year = (df_stats_data_clean.select(
-        pl.col(pl.Float64).null_count() / df_stats_data_clean.height * 100) - 100) * (-1)
-
-    df_percentage_non_null_per_year.transpose(include_header=True, header_name="year", column_names=["present_value (%)"]).sort("present_value (%)")
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **Taux d'année avec valeurs renseignée par indicateur:**
-    """)
-    return
-
-
-@app.cell
-def _(df_stats_data_clean, pl):
-    df_stats_data_clean.select(
-        pl.col("Country Name", "Indicator Name"),
-        pl.col(pl.Float64)
+    # Table longue contenant la valeur de chaque indicateur pour chaque année pour chaque pays
+    df_stats_data_clean_long = df_stats_data_clean.unpivot(
+        pl.col(pl.Float64),
+        index=["Country Name", "Indicator Code", "Indicator Name"],
+        variable_name="year"
     )
-    return
 
-
-app._unparsable_cell(
-    r"""
-    df_stats_data_clean.select(
-        pl.col(pl.String),
-        pl.col(pl.Float64).is_null().name.suffix("_is_null")
-    ).group_by(
-        pl.col("Indicator Name")
+    # Table longue contenant la proportion de valeurs non nulles pour chaque couple (indicateur, année) 
+    df_indicator_year_non_null_proportion = df_stats_data_clean_long.group_by(
+        ["Indicator Code","Indicator Name", "year"],
+        maintain_order=True
     ).agg(
-        pl.col(pl.Boolean).sum() == 
+        proportion_non_null = pl.col("value").is_not_null().mean()
     )
-    """,
-    name="_"
-)
+    return df_indicator_year_non_null_proportion, df_stats_data_clean_long
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Rassembler toutes les informations dans une seule table
+    **Proportion de valeurs (et donc d'indicateurs) renseignées par année:**
+
+    en dehors de 2016, pour laquelle il n'y a que 2% de données disponibles et qui est donc probablement l'année d'assemblage de ce jeu de données, et 2014 avec 13%, il y a au moins 15% de données disponibles pour les années à partir de 2000.
+    2015 a un taux de remplissage assez faible compte tenu du fait qu'elle cumule données historiques et projetées. Cela corrobore l'hypothèse d'un jeu de données assemblés en 2016, qui manque d'informations sur l'année d'assemblage et les deux précédentes.
+
+    le remplissage maximum est atteint pour les années 2000, 2005 et 2010 (seule année, avec 2015, qui cumule données passées et projections)..
+    On remarque une hausse tandancielle du remplissage au fur et à mesure des années.
+
+    On remarque également que les années multiples de 5 ont un remplissage bien plus élevé que les années alentours, ce qui permet de supposer qu'un nombre significatif d'indicateurs sont calculés tous les 5 ans
+
+    les projections (années 2020 à 2100, 2010 et 2015 exclues car elles cumulent les informations historiques et projetées) voient toutes 6.4% de valeurs renseignées
     """)
     return
+
+
+@app.cell(hide_code=True)
+def _(df_indicator_year_non_null_proportion, pl):
+    df_year_non_null_proportion = df_indicator_year_non_null_proportion.group_by(
+        "year",
+        maintain_order=True
+    ).agg(
+        pl.col("proportion_non_null").mean()
+    ).sort(
+        "proportion_non_null",
+        descending=True
+    )
+
+    df_year_non_null_proportion
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Proportion de valeurs (et donc d'années) renseignées par indicateur:**
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(df_indicator_year_non_null_proportion, pl):
+    df_indicator_non_null_proportion = df_indicator_year_non_null_proportion.group_by(
+        "Indicator Name",
+        maintain_order=True
+    ).agg(
+        pl.col("proportion_non_null").mean()
+    ).sort(
+        "proportion_non_null",
+        descending=True
+    )
+
+    df_indicator_non_null_proportion
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Sélections d'années et d'indicateurs
+
+    1) Pour les données historiques, nous avons vu que les années les plus riches sont globalement les plus récentes, sauf les 3 dernières: 2014, 2015 et 2016.
+
+    Les années 2010 à 2013 sont récentes et relativement bien renseignées. Nous allons donc prendre tous les indicateurs qui sont renseignés sur au moins une de ces années et prendre la valeur la plus à jour pour les cas multiples.
+
+    2) Nous laissons de côté les projections et les intégreront plus tard si jugé nécessaire
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(df_stats_data_clean_long, pl):
+    # Table longue contenant le nombre de valeurs non nulles (et donc le nombre de pays renseignés) pour chaque couple (indicateur, année) 
+    df_indicator_year_nb_filled_countries = df_stats_data_clean_long.group_by(
+        ["Indicator Code", "Indicator Name", "year"],
+        maintain_order=True
+    ).agg(
+        nb_country_with_info = pl.col("value").is_not_null().sum()
+    ).sort(
+        "nb_country_with_info",
+        descending=True
+    )
+
+    df_indicator_year_nb_filled_countries
+    return (df_indicator_year_nb_filled_countries,)
+
+
+@app.cell(hide_code=True)
+def _(df_curated_statistically, mo):
+    mo.md(rf"""
+    ### En regardant les statistiques d'abord (maximum, parmi les années sélectionnées, du nombre de pays renseignés), puis en filtrant peu à peu sur les indicateurs métier intéressants, on obtient {df_curated_statistically.height} indicateurs, dont voici les 15 les plus renseignés:
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(df_indicator_year_nb_filled_countries, pl):
+    df_curated_statistically = df_indicator_year_nb_filled_countries.filter(
+        pl.col("year") > "2009",
+        pl.col("year") < "2014",
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("projection|male|gender|(years)|primary|public|private|abroad|inhabitants|general|isced|vocational|on secondary|on tertiary|teachers in"),
+        (pl.col("Indicator Name").str.to_lowercase().str.contains("upper secondary|tertiary|internet|computer|pupil-teacher|expenditure|gdp per capita \(cu")
+         &
+         ~pl.col("Indicator Name").str.to_lowercase().str.contains("barro")
+        )
+        |
+        pl.col("Indicator Name").str.to_lowercase().str.contains("15-64, total")
+        |
+        (pl.col("Indicator Name").str.to_lowercase().str.contains("barro")
+        &
+         pl.col("Indicator Name").str.to_lowercase().str.contains("15\+")
+        &
+         pl.col("Indicator Name").str.to_lowercase().str.contains("secondary|tertiary")
+        & ~pl.col("Indicator Name").str.to_lowercase().str.contains("incomplete")
+        )
+        |
+        pl.col("Indicator Name").str.to_lowercase().str.contains("graduation ratio from lower")
+    
+    ).group_by(
+        "Indicator Name"
+    ).agg(
+        pl.col("nb_country_with_info").max()
+    ).sort(
+        "nb_country_with_info",
+        descending=True
+    )
+
+    df_curated_statistically[:15]
+    return (df_curated_statistically,)
+
+
+@app.cell(hide_code=True)
+def _(df_curated_statistically2, mo):
+    mo.md(rf"""
+    ### En regardant les statistiques d'abord, puis en filtrant sur les indicateurs métiers (historiques uniquement) sélectionnés en A., on obtient {df_curated_statistically2.height} indicateurs, dont voici les 15 les plus renseignés:
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(df_indicator_year_nb_filled_countries, df_stats_series_curated, pl):
+    df_curated_statistically2 = df_indicator_year_nb_filled_countries.filter(
+        pl.col("year") > "2009",
+        pl.col("year") < "2014",
+        pl.col("Indicator Name").is_in(df_stats_series_curated["Indicator Name"].implode())
+    ).group_by(
+        "Indicator Name"
+    ).agg(
+        pl.col("nb_country_with_info").max()
+    ).sort(
+        "nb_country_with_info",
+        descending=True
+    )
+
+    df_curated_statistically2[:15]
+    return (df_curated_statistically2,)
+
+
+@app.cell(hide_code=True)
+def _(mo, nb_kept):
+    mo.md(rf"""
+    ### En concaténant les deux tables, en retirant les doublons et en triant à nouveau par niveau de renseignement, on obtient les {nb_kept} meilleurs indicateurs suivants, que je choisis de garder:
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(df_curated_statistically, df_curated_statistically2, pl):
+    nb_kept = 15
+
+    df_final_indicators = pl.concat(
+        [df_curated_statistically,
+         df_curated_statistically2]
+    ).sort(
+        "nb_country_with_info",
+        descending=True
+    ).unique(
+        keep="first",
+        maintain_order=True
+    )[:nb_kept]
+
+    df_final_indicators
+    return df_final_indicators, nb_kept
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## C. Table finale (format large)
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Je concatène les années en prenant la valeur la plus à jour (= la dernière valeur non nulle)
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(df_final_indicators, df_stats_data_clean_long, pl):
+    df_curated_final = df_stats_data_clean_long.filter(
+        pl.col("year") <= "2013",
+        pl.col("year") >= "2010",
+        pl.col("Indicator Name").is_in(df_final_indicators["Indicator Name"].implode())
+    ).drop(
+        "Indicator Code"
+    ).group_by(
+        ["Country Name", "Indicator Name"],
+        maintain_order=True
+    ).agg(
+        pl.col("value").drop_nulls().last()
+    ).pivot(
+        "Indicator Name",
+        index="Country Name"
+    )
+
+    df_curated_final
+    return (df_curated_final,)
 
 
 @app.cell(hide_code=True)
@@ -978,8 +1248,46 @@ def _(mo):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## A. identifier les indicateurs redondants
+    """)
+    return
+
+
 @app.cell
 def _():
+    import seaborn as sns
+
+    return (sns,)
+
+
+@app.cell
+def _(df_curated_final, sns):
+    mat_pearson = df_curated_final.drop(
+        "Country Name"    
+    ).to_pandas().corr()
+
+    sns.heatmap(mat_pearson)
+    return
+
+
+@app.cell
+def _(df_curated_final, sns):
+    mat_spearman = df_curated_final.drop(
+        "Country Name"    
+    ).to_pandas().corr("spearman")
+
+    sns.heatmap(mat_spearman)
+    return (mat_spearman,)
+
+
+@app.cell
+def _(mat_spearman):
+    mat_spearman.filter(
+        cond=mat_spearman > 0.7
+    )
     return
 
 
