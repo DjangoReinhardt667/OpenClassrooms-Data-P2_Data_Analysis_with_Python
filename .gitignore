@@ -1,6 +1,9 @@
 # Fichiers de données
 data_src/
 
+# Fichiers de structure du notebook
+layouts/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
