@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.26.1"
-app = marimo.App(width="full", layout_file="layouts/app.grid.json")
+app = marimo.App(width="full", layout_file="layouts/app.slides.json")
 
 
 @app.cell(hide_code=True)
@@ -77,6 +77,11 @@ def _(mo):
     """)
 
 
+@app.cell
+def _():
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -96,8 +101,13 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## **A.** découverte des données
+    ## Découverte des jeux de données
+    """)
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### Tâches
 
     Importer:
@@ -160,8 +170,8 @@ def _(df_country):
 def _(df_country, mo, pl):
     mo.md(rf"""
     **entrées / colonnes inutiles:**
-    - {df_country.is_duplicated().sum()} doublons
-    - {df_country.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonnes vides
+    - {df_country.is_duplicated().sum()} doublon(s)
+    - {df_country.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonne(s) vide(s)
     """)
 
 
@@ -191,7 +201,7 @@ def _(df_country, pl):
 @app.cell(hide_code=True)
 def _(df_country_clean, mo):
     mo.md(rf"""
-    **informations globales:**
+
     - 1 entrée = 1 pays
     - variables:
         - identifiants (noms, codes)
@@ -257,8 +267,8 @@ def _(df_country_indcode):
 def _(df_country_indcode, mo, pl):
     mo.md(rf"""
     **entrées / colonnes inutiles:**
-    - {df_country_indcode.is_duplicated().sum()} doublons
-    - {df_country_indcode.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonnes vides
+    - {df_country_indcode.is_duplicated().sum()} doublon(s)
+    - {df_country_indcode.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonne(s) vide(s)
     """)
 
 
@@ -295,7 +305,7 @@ def _(df_country_indcode, pl):
 @app.cell(hide_code=True)
 def _(df_country_indcode_clean, mo):
     mo.md(rf"""
-    **informations globales:**
+
     - 1 entrée = 1 couple (pays, indicateur)
     - variables:
         - identifiants (nom de pays, code d'indicateur)
@@ -337,8 +347,8 @@ def _(df_country_ind_data):
 def _(df_country_ind_data, mo, pl):
     mo.md(rf"""
     **entrées / colonnes inutiles:**
-    - {df_country_ind_data.is_duplicated().sum()} doublons
-    - {df_country_ind_data.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonnes vides
+    - {df_country_ind_data.is_duplicated().sum()} doublon(s)
+    - {df_country_ind_data.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonne(s) vide(s)
     """)
 
 
@@ -373,7 +383,7 @@ def _(cs, df_country_ind_data, pl):
 @app.cell(hide_code=True)
 def _(df_country_ind_data_clean, mo):
     mo.md(rf"""
-    **informations globales:**
+
     - 1 entrée = 1 couple (pays, indicateur)
     - variables:
         - identifiants (nom et code de pays, nom et code d'indicateur)
@@ -404,8 +414,8 @@ def _(file4, pl):
 def _(df_country_indcode_metadata, mo, pl):
     mo.md(rf"""
     **entrées / colonnes inutiles:**
-    - {df_country_indcode_metadata.is_duplicated().sum()} doublons
-    - {df_country_indcode_metadata.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonnes vides
+    - {df_country_indcode_metadata.is_duplicated().sum()} doublon(s)
+    - {df_country_indcode_metadata.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonne(s) vide(s)
     """)
 
 
@@ -456,7 +466,7 @@ def _(cs, df_country_indcode_metadata, pl):
 
     df_country_indcode_metadata_clean.select(
         cs.alpha(ignore_spaces=True),
-        cs.by_name([str(a) for a in range(1990, 2050)], require_all=False)
+        cs.by_name([str(a) for a in range(1990, 2200)], require_all=False)
     )
     return (df_country_indcode_metadata_clean,)
 
@@ -464,7 +474,7 @@ def _(cs, df_country_indcode_metadata, pl):
 @app.cell(hide_code=True)
 def _(df_country_indcode_metadata_clean, mo):
     mo.md(rf"""
-    **informations globales:**
+
     - 1 entrée = 1 couple (pays, indicateur)
     - variables:
         - identifiants (code de pays, code d'indicateur)
@@ -495,8 +505,8 @@ def _(file5, pl):
 def _(df_ind, mo, pl):
     mo.md(rf"""
     **entrées / colonnes inutiles:**
-    - {df_ind.is_duplicated().sum()} doublons
-    - {df_ind.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonnes vides
+    - {df_ind.is_duplicated().sum()} doublon(s)
+    - {df_ind.select(pl.all().is_empty(ignore_nulls=True)).sum_horizontal()[0]} colonne(s) vide(s)
     """)
 
 
@@ -524,7 +534,7 @@ def _(df_ind, pl):
 @app.cell(hide_code=True)
 def _(df_country_indcode_metadata_clean, mo):
     mo.md(rf"""
-    **informations globales:**
+
     - 1 entrée = 1 indicateur
     - variables:
         - identifiants (code et nom)
@@ -690,29 +700,36 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(df_ind_clean, df_ind_clean_curated, df_ind_clean_curated_topics, mo):
-    mo.md(rf"""
-    ## **A.** Filtrage par indicateurs métier
-    **méthode:**  
-    1) Dans la table qui ne contient que des informations sur les indicateurs, la colonne "Topic" les regroupe par sujet et permet donc de filtrer plus rapidement.  
-    2) Après filtrage des sujets non pertinents, un filtrage direct au niveau des indicateurs, sujet restant par sujet restant, est effectué.
-
-    #### Jeu de données initial:
-    **{df_ind_clean.height} indicateurs**
-
-    #### Après filtrage des sujets:
-    **{df_ind_clean_curated_topics.height} indicateurs**
-
-    #### Après filtrage des indicateurs, sujet par sujet:
-    **{df_ind_clean_curated.height} indicateurs**
+def _(mo):
+    mo.md(r"""
+    ## Filtrage par pertinence métier
     """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(rf"""
-    ### Analyse des indicateurs du point de vue métier
+    **méthode:**  
+    1) Dans la table qui ne contient que des informations sur les indicateurs, la colonne "Topic" les regroupe par sujet et permet donc de filtrer plus rapidement.  
+    2) Après filtrage des sujets non pertinents, un filtrage direct au niveau des indicateurs, sujet restant par sujet restant, est effectué.
+    """)
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Analyse des indicateurs du point de vue métier
+    """)
+
+
+@app.cell(hide_code=True)
+def _(df_ind_clean):
+    df_ind_clean["Topic"].value_counts().sort("count", descending=True)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(rf"""
     **Sujets non pertinents vis-à-vis de notre objectif:**
     - Learning outcomes : indicateurs trop précis, il nous faut des métriques déjà agrégées pour pouvoir trouver une réponse en un temps raisonnable
     - Education equality : nous ne faisons pas de charité, et l'égalité dans l'éducation ne nous apporte pas de visibilité sur la demande en cours en ligne (et ça m'arrange de filtrer ça car j'ai envie de finir ce projet plus rapidement 😌)
@@ -730,11 +747,6 @@ def _(mo):
     - SABER : Seul le sujet "Workforce development" nous intéresse, pour identifier le niveau d'incitation à la formation professionelle. En dehors de celui-ci, les indicateurs SABER semblent évaluer le niveau des efforts humains, organisationnels et financiers pour l'éducation au sein des établissements scolaires conventionnels. Ils ne nous intéressent pas directement, car nous proposons une éducation à distance, indépendante du système scolaire en place.
     - En regardant de plus près, Laber, EMIS et Background ne nous apprennent rien d'intéressant non plus
     """)
-
-
-@app.cell(hide_code=True)
-def _(df_ind_clean):
-    df_ind_clean["Topic"].value_counts().sort("count", descending=True)
 
 
 @app.cell(disabled=True, hide_code=True)
@@ -771,6 +783,13 @@ def _(mo):
 
     Je réduis pas à pas la table en gardant, sujet restant par sujet restant, les noms d'indicateurs qui contiennent des mots-clefs pertinents et, en même temps, ne contiennent pas des mots-clefs non pertinents.  
     J'ai affiné les objectifs de recherche et le exique utilisée pour le filtrage au cours d'un processus itératif dont voilà les résultats:
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Exemples d'indicateurs recherchés:
     """)
 
 
@@ -1005,17 +1024,31 @@ def _(
 
 
 @app.cell(hide_code=True)
+def _(df_ind_clean, df_ind_clean_curated, df_ind_clean_curated_topics, mo):
+    mo.md(rf"""
+    #### Jeu de données initial:
+    **{df_ind_clean.height} indicateurs**
+
+    #### Après filtrage des sujets:
+    **{df_ind_clean_curated_topics.height} indicateurs**
+
+    #### Après filtrage des indicateurs, sujet par sujet:
+    **{df_ind_clean_curated.height} indicateurs**
+    """)
+
+
+@app.cell(hide_code=True)
 def _(df_country_ind_data_cleansed, df_data_projection, mo):
     mo.md(rf"""
     ### Analyse des années dans la table de valeurs
 
-    - {df_data_projection.height} / {df_country_ind_data_cleansed.height} couples (pays, indicateur) correspondent à une projection. Ils n'ont une valeur rensignée au plus que tous les 5 ans de 2010 à 2100.
+    - {df_data_projection.height} / {df_country_ind_data_cleansed.height} couples (pays, indicateur) correspondent à une projection. Ils n'ont une valeur renseignée au plus que tous les 5 ans de 2010 à 2100.
 
     - Les autres indicateurs n'ont que des valeurs historiques renseignées, au plus chaque année de 1970 à 2017.
 
     **note:** les années 2010 et 2015 présentent des valeurs historiques et de projection.
 
-    - Les données qui nous intéressent le plus sont celles du passé le plus proche possible, afin d'avoir une estimation la plus représentative possible de l'état du monde éducatif actuel. 
+    - Les données qui nous intéressent le plus sont celles du passé le plus proche possible, afin d'avoir une estimation la plus représentative possible de l'état du monde éducatif actuel.
     """)
 
 
@@ -1042,32 +1075,7 @@ def _(cs, df_country_ind_data_cleansed, pl):
 
 
 @app.cell(hide_code=True)
-def _(df_stats_data_clean, np, pl):
-    # --- colonnes contenant les valeurs d'indicateurs par année ---
-    cols_years = np.array(df_stats_data_clean.select(pl.col(pl.Float64)).columns, dtype=int)
-
-    # Le passé jusqu'à l'année d'assemblage du jeu de données
-    cols_of_interest_past = cols_years[(cols_years>=2010) & (cols_years<2020)].astype(str)
-
-    # Le futur à partir de nos jours (2026, donc on prend le point de départ le plus proche = 2025)
-    cols_of_interest_projection = cols_years[(cols_years>2020) & (cols_years <= 2045)].astype(str)
-
-    # colonnes contenant les caractéristiques qualitatives des indicateurs
-    cols_strings = np.array(df_stats_data_clean.select(pl.col(pl.String)).columns)
-
-    # --- création du masque pour séparer indicateurs historiques et indicateurs de projection ---
-    mask_projection_indicators = df_stats_data_clean.select(
-        ~pl.all_horizontal(pl.col(cols_of_interest_projection).is_null())
-    ).to_series()
-
-    # --- création du masque pour filtrer les indicateurs passés sans aucune valeur renseignée ---
-    mask_null_past_indicators = df_stats_data_clean.select(
-        at_least_one_non_null = pl.all_horizontal(pl.col(cols_of_interest_past).is_null())
-    ).to_series()
-
-
-@app.cell(hide_code=True)
-def _(df_country_ind_data_cleansed_curated_metier, mo):
+def _(mo):
     mo.md(rf"""
     ### Table de valeurs correspondant aux besoins métier
 
@@ -1076,9 +1084,6 @@ def _(df_country_ind_data_cleansed_curated_metier, mo):
     - les indicateurs métiers sélectionnés
 
     Ne gardons que les couples (pays, indicateur) qui porte au moins une valeur renseignée sur une de ces années, et supprimons les projections, que nous utiliserons séparément si besoin.
-
-    **Résulat**  
-    {df_country_ind_data_cleansed_curated_metier.height} couples (pays, indicateur) sélectionnés
     """)
 
 
@@ -1100,42 +1105,57 @@ def _(cs, df_country_ind_data_cleansed, df_ind_clean_curated, np, pl):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## **B.** filtrage par méthode statistique
-
-    #### Méthode
-    Je dé-pivote la table des valeurs en format long afin de pouvoir agréger les valeurs par année (l'aggrégation par pays est déjà possible en format large car le pays est déjà une variable représentée dans une colonne)
+def _(df_country_ind_data_cleansed_curated_metier, mo):
+    mo.md(rf"""
+    **Résulat**  
+    {df_country_ind_data_cleansed_curated_metier.height} couples (pays, indicateur) sélectionnés
     """)
 
 
 @app.cell(hide_code=True)
-def _(cs, df_country_ind_data_cleansed, pl):
-    # Table longue contenant la valeur de chaque indicateur pour chaque année pour chaque pays
-    df_country_ind_data_cleansed_long = df_country_ind_data_cleansed.unpivot(
-        cs.numeric(),
-        index=["Country Name", "Indicator Code", "Indicator Name"],
-        variable_name="year"
-    )
-
-    # Table longue contenant la proportion de valeurs non nulles pour chaque couple (indicateur, année) 
-    df_indicator_year_non_null_proportion = df_country_ind_data_cleansed_long.group_by(
-        ["Indicator Code","Indicator Name", "year"],
-        maintain_order=True
-    ).agg(
-        proportion_non_null = pl.col("value").is_not_null().mean()
-    )
-    return (
-        df_country_ind_data_cleansed_long,
-        df_indicator_year_non_null_proportion,
-    )
+def _(mo):
+    mo.md(r"""
+    ## Filtrage par méthode statistique
+    """)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    **Proportion de valeurs (et donc d'indicateurs) renseignées par année:**
+    #### Méthode
+    - Je regroupe la table des valeurs par indicateur, en calculant la moyenne de valeur non nulles pour l'aggrégation
+    - je dé-pivote les années afin de les placer dans une colonne, qui pourra ensuite faire l'object d'un groupement
+    - Pour la proportion de valeurs renseignées par année, je groupe par année, en calculant une moyenne des valeurs
+    - Pour la proportion de valeurs renseignées par indicateur, je groupe par indicateur, en calculant une moyenne des valeurs
+    """)
 
+
+@app.cell(hide_code=True)
+def _(cs, df_country_ind_data_cleansed):
+    # Table longue contenant la proportion de valeurs non nulles pour chaque couple (indicateur, année)
+    df_indicator_year_non_null_proportion = df_country_ind_data_cleansed.group_by(
+        "Indicator Name",
+        maintain_order=True
+    ).agg(
+        cs.numeric().is_not_null().mean()
+    ).unpivot(
+        cs.numeric(),
+        index="Indicator Name",
+        variable_name="year", value_name="proportion_non_null"
+    )
+    return (df_indicator_year_non_null_proportion,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Proportion de valeurs renseignées par année:**
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     Ce jeu de données à probablement été assemblé en 2017. En effet, l'année 2017 ne porte quasiment aucune valeur renseignée, tandis que 2016 en porte moins de 2%. Sinon, en defors de 2014 avec 13%, il y a au moins 15% de données disponibles pour les années à partir de 2000.
     2015 a un taux de remplissage assez faible compte tenu du fait qu'elle cumule données historiques et projetées. Cela corrobore l'hypothèse d'un jeu de données assemblés en 2016, qui manque d'informations sur l'année d'assemblage et les deux précédentes.
 
@@ -1166,12 +1186,17 @@ def _(df_indicator_year_non_null_proportion, pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    **Proportion de valeurs (et donc d'années) renseignées par indicateur:**
+    **Proportion de valeurs renseignées par indicateur:**
+    """)
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     On voit que les indicateurs les mieux renseignés (entre 40 et 70% de valeurs renseignées) concernent principalement:
     - les recensements de différens groupes de population
     - les dépenses/recettes macro-économiques et le pouvoir d'achat
-    - les chiffres liés à la scolarité et la scolarisation
+    - les chiffres liés à la scolarisation
     """)
 
 
@@ -1193,6 +1218,27 @@ def _(df_indicator_year_non_null_proportion, pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    **Pour chaque indicateur (meilleure année): nombre de pays avec une valeur renseignée**
+    """)
+
+
+@app.cell
+def _(df_indicator_year_nb_filled_countries, pl):
+    df_indicator_max_nb_filled_countries = df_indicator_year_nb_filled_countries.group_by(
+        "Indicator Name"
+    ).agg(
+        pl.col("nb_country_with_info").max()
+    ).sort(
+        "nb_country_with_info",
+        descending=True
+    )
+
+    df_indicator_max_nb_filled_countries
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ### Sélections d'années et d'indicateurs
 
     1) Pour les données historiques, nous avons vu que les années les mieux renseignées sont à peu de choses près les plus récentes, sauf les 4 dernières: 2014, 2015, 2016 et 2017.
@@ -1204,39 +1250,40 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(df_country_ind_data_cleansed_long, pl):
+def _(cs, df_country_ind_data_cleansed):
     # Table longue contenant le nombre de valeurs non nulles (et donc le nombre de pays renseignés) pour chaque couple (indicateur, année) 
-    df_indicator_year_nb_filled_countries = df_country_ind_data_cleansed_long.group_by(
-        ["Indicator Code", "Indicator Name", "year"],
+    df_indicator_year_nb_filled_countries = df_country_ind_data_cleansed.group_by(
+        "Indicator Name",
         maintain_order=True
     ).agg(
-        nb_country_with_info = pl.col("value").is_not_null().sum()
-    ).sort(
-        "nb_country_with_info",
-        descending=True
+        cs.numeric().is_not_null().sum()
+    ).unpivot(
+        cs.numeric(),
+        index="Indicator Name",
+        variable_name="year",
+        value_name="nb_country_with_info"
     )
-
-    df_indicator_year_nb_filled_countries
     return (df_indicator_year_nb_filled_countries,)
 
 
 @app.cell(hide_code=True)
-def _(N_display, df_curated_statistically, mo):
+def _(df_curated_statistically, df_curated_statistically2, mo, nb_kept):
     mo.md(rf"""
+    En regardant les statistiques d'abord (maximum, parmi les années sélectionnées, du nombre de pays renseignés), puis en filtrant peu à peu sur les indicateurs métier intéressants, on obtient {df_curated_statistically.height} indicateurs.  
+    En regardant les statistiques d'abord, puis en filtrant sur les indicateurs métiers (historiques uniquement) sélectionnés en **A.**, on obtient {df_curated_statistically2.height} indicateurs.
+
     **Résultat**  
-    En regardant les statistiques d'abord (maximum, parmi les années sélectionnées, du nombre de pays renseignés), puis en filtrant peu à peu sur les indicateurs métier intéressants, on obtient {df_curated_statistically.height} indicateurs, dont voici les {N_display} les mieux renseignés:
+    En concaténant les deux tables, en retirant les doublons et en triant à nouveau par niveau de renseignement, on obtient les {nb_kept} meilleurs indicateurs suivants, que je choisis de garder:
     """)
 
 
 @app.cell(hide_code=True)
 def _(df_indicator_year_nb_filled_countries, pl):
-    N_display = 15
-
     df_curated_statistically = df_indicator_year_nb_filled_countries.filter(
         pl.col("year") > "2009",
         pl.col("year") < "2014",
-        ~pl.col("Indicator Name").str.to_lowercase().str.contains("projection|male|gender|(years)|primary|public|private|abroad|inhabitants|general|isced|vocational|on secondary|on tertiary|per tertiary|teachers in|per secondary student|institution|program|out-of-school"),
-        (pl.col("Indicator Name").str.to_lowercase().str.contains("population, total|upper secondary|tertiary|internet|computer|pupil-teacher|expenditure|gdp per capita \(cu")
+        ~pl.col("Indicator Name").str.to_lowercase().str.contains("projection|male|gender|(years)|primary|public|private|abroad|inhabitants|general|isced|vocational|on secondary|on tertiary|per tertiary|teachers in|per secondary student|institution|program|out-of-school|(% of total)"),
+        (pl.col("Indicator Name").str.to_lowercase().str.contains("population, ages 15|upper secondary|tertiary|internet|computer|pupil-teacher|expenditure|gdp per capita \(cu")
          &
          ~pl.col("Indicator Name").str.to_lowercase().str.contains("barro")
         )
@@ -1260,17 +1307,7 @@ def _(df_indicator_year_nb_filled_countries, pl):
         "nb_country_with_info",
         descending=True
     )
-
-    df_curated_statistically[:N_display]
-    return N_display, df_curated_statistically
-
-
-@app.cell(hide_code=True)
-def _(df_curated_statistically2, mo):
-    mo.md(rf"""
-    **Résultat:**  
-    En regardant les statistiques d'abord, puis en filtrant sur les indicateurs métiers (historiques uniquement) sélectionnés en **A.**, on obtient {df_curated_statistically2.height} indicateurs, dont voici les 15 plus renseignés:
-    """)
+    return (df_curated_statistically,)
 
 
 @app.cell(hide_code=True)
@@ -1291,22 +1328,19 @@ def _(
         "nb_country_with_info",
         descending=True
     )
-
-    df_curated_statistically2[:15]
     return (df_curated_statistically2,)
 
 
 @app.cell(hide_code=True)
-def _(mo, nb_kept):
-    mo.md(rf"""
-    **Résultat**  
-    En concaténant les deux tables, en retirant les doublons et en triant à nouveau par niveau de renseignement, on obtient les {nb_kept} meilleurs indicateurs suivants, que je choisis de garder:
+def _(mo):
+    mo.md(r"""
+    **Indicateurs finalement retenus**
     """)
 
 
 @app.cell(hide_code=True)
 def _(df_curated_statistically, df_curated_statistically2, pl):
-    nb_kept = 20
+    nb_kept = 18
 
     df_final_indicators = pl.concat(
         [df_curated_statistically,
@@ -1340,18 +1374,20 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(df_country_ind_data_cleansed_long, df_final_indicators, pl):
-    df_curated_final = df_country_ind_data_cleansed_long.filter(
-        pl.col("year") <= "2013",
-        pl.col("year") >= "2010",
+def _(mo):
+    mo.md(r"""
+    **En ne gardant, pour chaque indicateur, que la valeur renseignée la plus récente**
+    """)
+
+
+@app.cell(hide_code=True)
+def _(df_country_ind_data_cleansed, df_final_indicators, pl):
+    df_curated_final = df_country_ind_data_cleansed.filter(
         pl.col("Indicator Name").is_in(df_final_indicators["Indicator Name"].implode())
-    ).drop(
-        "Indicator Code"
-    ).group_by(
-        ["Country Name", "Indicator Name"],
-        maintain_order=True
-    ).agg(
-        pl.col("value").drop_nulls().last()
+    ).select(
+        "Country Name",
+        "Indicator Name",
+        value = pl.coalesce("2013", "2012", "2011", "2010")
     ).pivot(
         "Indicator Name",
         index="Country Name"
@@ -1375,30 +1411,9 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(df_country_ind_data_cleansed_long, df_final_indicators, pl):
-    # créer une matrice avec les codes d'indicateurs en noms de colonne plutôt que les noms complets d'indicateurs qui prennent trop de place sur la heatmap ci-dessous
-    df_curated_final_for_display = df_country_ind_data_cleansed_long.filter(
-        pl.col("year") <= "2013",
-        pl.col("year") >= "2010",
-        pl.col("Indicator Name").is_in(df_final_indicators["Indicator Name"].implode())
-    ).drop(
-        "Indicator Name"
-    ).group_by(
-        ["Country Name", "Indicator Code"],
-        maintain_order=True
-    ).agg(
-        pl.col("value").drop_nulls().last()
-    ).pivot(
-        "Indicator Code",
-        index="Country Name"
-    )
-    return (df_curated_final_for_display,)
-
-
-@app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## A. identifier les indicateurs redondants
+    ## Indicateurs redondants
     """)
 
 
@@ -1407,42 +1422,48 @@ def _(mo):
     mo.md(r"""
     **Méthode:**  
     - je calcule les matrices de corrélation de Pearson et Spearman
-    - puis j'extraie de la partie triangulaire basse (pour éviter les répétitions, car la matrice est symétrique), la correspondance entre chaque indicateur et la liste des indicateurs avec lequels il est corrélé
+    - j'extraie de la partie triangulaire basse (pour éviter les répétitions, car la matrice est symétrique), la correspondance entre chaque indicateur et la liste des indicateurs avec lequels il est corrélé
     - j'effectue l'union des correspondances issues de Pearson et Spearman, afin d'obtenir, pour chaque indicateur, la liste des indicateurs avec lesquels il est corrélé selon au moins une des deux méthodes
     """)
 
 
 @app.cell(hide_code=True)
-def _(df_curated_final, df_curated_final_for_display, sns):
-    mat_pearson = df_curated_final.drop(
+def _(df_curated_final):
+    df_curated_final_short_names = df_curated_final.rename(
+        {
+            "Barro-Lee: Percentage of population age 15+ with secondary schooling. Completed Secondary": "popu 15+ complete secondary (%)",
+            "Barro-Lee: Percentage of population age 15+ with secondary schooling. Total (Incomplete and Completed Secondary)": "popu 15+ (in)complete secondary (%)",
+            "Enrolment in upper secondary education, both sexes (number)": "Enrolment upper secondary",
+            "Population of the official age for post-secondary non-tertiary education, both sexes (number)": "popu age for post-sec non-ter",
+            "Population of the official age for upper secondary education, both sexes (number)": "popu age for upper sec non-ter",
+            "Population of the official age for tertiary education, both sexes (number)": "popu age for tertiary",
+            "Pupil-teacher ratio in secondary education (headcount basis)": "Pupil-teacher ratio in secondary",
+            "Pupil-teacher ratio in tertiary education (headcount basis)": "Pupil-teacher ratio in tertiary",
+            "Gross enrolment ratio, tertiary, both sexes (%)": "Gross enrolment ratio, tertiary",
+            "Gross enrolment ratio, upper secondary, both sexes (%)": "Gross enrolment ratio, upper secondary",
+            "Graduates from tertiary education, both sexes (number)": "Graduates from tertiary education",
+            "Government expenditure on education as % of GDP (%)": "Government expend on educ (% of GDP)"
+        }
+    )
+
+    mat_pearson = df_curated_final_short_names.drop(
         "Country Name"    
     ).to_pandas().corr()
 
-    mat_pearson_fd = df_curated_final_for_display.drop(
-        "Country Name"    
-    ).to_pandas().corr()
-
-    sns.heatmap(mat_pearson_fd, annot=True, fmt=".2f", annot_kws={"size":5})
-    return (mat_pearson,)
-
-
-@app.cell(hide_code=True)
-def _(df_curated_final, df_curated_final_for_display, sns):
-    mat_spearman = df_curated_final.drop(
+    mat_spearman = df_curated_final_short_names.drop(
         "Country Name"    
     ).to_pandas().corr("spearman")
-
-    mat_spearman_fd = df_curated_final_for_display.drop(
-        "Country Name"    
-    ).to_pandas().corr("spearman")
-
-    sns.heatmap(mat_spearman_fd, annot=True, fmt=".2f", annot_kws={"size":5})
-    return (mat_spearman,)
+    return mat_pearson, mat_spearman
 
 
-@app.cell(disabled=True, hide_code=True)
+@app.cell(hide_code=True, expand_output=True)
+def _(mat_pearson, sns):
+    sns.heatmap(mat_pearson, annot=True, fmt=".2f", annot_kws={"size":5})
+
+
+@app.cell(hide_code=True, expand_output=True)
 def _(mat_spearman, sns):
-    sns.pairplot(mat_spearman)
+    sns.heatmap(mat_spearman, annot=True, fmt=".2f", annot_kws={"size":5})
 
 
 @app.cell(hide_code=True)
@@ -1450,6 +1471,13 @@ def _(mat_pearson, mat_spearman, pl):
     mat_pearson_pl = pl.from_pandas(mat_pearson, include_index=True)
     mat_spearman_pl = pl.from_pandas(mat_spearman, include_index=True)
     return mat_pearson_pl, mat_spearman_pl
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Je liste les corrélations trouvées, seulement dans la partie triangulaire inférieure pour éviter les redondances (car la matrice est symétrique)
+    """)
 
 
 @app.cell(hide_code=True)
@@ -1467,7 +1495,8 @@ def _(mat_pearson_pl, mat_spearman_pl, pl):
 
     cols = mat_mask.columns
     cor_col1 = {cols[i]: indic_names[i+1:].filter(mat_mask[i+1:,i]).to_list()
-                for i in range(indic_names.len())}
+                for i in range(indic_names.len())
+               if len(indic_names[i+1:].filter(mat_mask[i+1:,i]).to_list()) != 0}
 
     # attach to each indicator the list of indicators it is correlated with according to Spearman
     mat_mask_spearman = mat_spearman_pl.select(
@@ -1477,8 +1506,9 @@ def _(mat_pearson_pl, mat_spearman_pl, pl):
 
     cols_spearman = mat_mask_spearman.columns
     cor_col2 = {cols_spearman[i]: indic_names[i+1:].filter(mat_mask_spearman[i+1:,i]).to_list()
-                for i in range(indic_names.len())}
-    
+                for i in range(indic_names.len())
+               if len(indic_names[i+1:].filter(mat_mask_spearman[i+1:,i]).to_list()) != 0}
+
     # display union
     cor_col1 | cor_col2
 
@@ -1486,14 +1516,19 @@ def _(mat_pearson_pl, mat_spearman_pl, pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    **indicateurs peu corellés les plus intéressants d'un point de vue métier:**
+    **Sélection parmi les redondances**  
+    - La population la plus intéressante est celle des actifs (15-64 ans), à défaut d'avoir un indicateur assez fourni pour la population 15-39 ans qui couvre les personnes les plus à même d'étudier ou de se reconvertir. Elle est donc retenue face aux autres populations.
+    - le nombre d'utilisateurs d'internet une information primordiale pour notre activité d'éducation en ligne et il est donc retenu, face à:
+        - niveau de vie (PIB/habitant)
+        - ratio professeur/éleve dans le secondaire
+        - taux d'inscription dans le secondaire/tertiaire
     """)
 
 
 @app.cell(hide_code=True)
 def _():
     list_indicators_curated_redundancy = [
-        "Population, ages 15-24, total",
+        "Population, ages 15-64, total",
         "Population growth (annual %)",
         "Internet users (per 100 people)",
         "Pupil-teacher ratio in tertiary education (headcount basis)",
@@ -1504,53 +1539,88 @@ def _():
     return (list_indicators_curated_redundancy,)
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **Choix:**
-    - La population la plus intéressante est celle des 15-24 ans
-    - le nombre d'utilisateurs d'internet est préféré au niveau de vie ou au ratio professeur/éleve dans le secondaire ou encore aux taux d'iniscription dans le secondaire/tertiaire et au pourcentage de diplômés du secondaire
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## B. Tirer des réponses des indicateurs restants
-    """)
-
-
-@app.cell(hide_code=True)
-def _(df_curated_final, list_indicators_curated_redundancy, pl):
+@app.cell(hide_code=True, expand_output=True)
+def _(df_curated_final, list_indicators_curated_redundancy, sns):
     df_curated_final_no_redundancy = df_curated_final.select(
         ["Country Name"] + list_indicators_curated_redundancy
-    ).filter(
-        ~pl.any_horizontal(pl.col(pl.Float64()).is_null())
     )
 
-    df_curated_final_no_redundancy
-    return (df_curated_final_no_redundancy,)
-
-
-@app.cell(hide_code=True)
-def _(df_curated_final_no_redundancy, mo):
-    mo.md(rf"""
-    Il y a {df_curated_final_no_redundancy.height} pays pour lesquels aucune valeur ne manque pour les indicateurs sélectionnés
-    """)
-
-
-@app.cell(hide_code=True)
-def _(alt, df_curated_final_no_redundancy, pl):
-    _tmp = df_curated_final_no_redundancy.drop("Country Name").rename(
+    df_curated_final_no_redundancy_short_names = df_curated_final_no_redundancy.rename(
         {
-            "Barro-Lee: Percentage of population age 15+ with secondary schooling. Total (Incomplete and Completed Secondary)":
-            "Population 15+ with (in)complete sec schooling (%)"
+            "Barro-Lee: Percentage of population age 15+ with secondary schooling. Total (Incomplete and Completed Secondary)": "popu 15+ (in)complete secondary (%)",
+            "Pupil-teacher ratio in tertiary education (headcount basis)": "Pupil-teacher ratio in tertiary",
+            "Government expenditure on education as % of GDP (%)": "Government expend on educ (% of GDP)"
         }
     )
 
-    width = 200
+    mat_pearson_no_redundancy = df_curated_final_no_redundancy_short_names.drop(
+        "Country Name"    
+    ).to_pandas().corr()
+
+    sns.heatmap(mat_pearson_no_redundancy, annot=True, annot_kws={"size":5})
+    return df_curated_final_no_redundancy, mat_pearson_no_redundancy
+
+
+@app.cell(hide_code=True, expand_output=True)
+def _(mat_pearson_no_redundancy, sns):
+    sns.pairplot(mat_pearson_no_redundancy)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Les indicateurs finaux sont sélectionnés.  
+    Seuls les pays dont les valeurs sont entièrement renseignés pour ces indicateurs sont sélectionnés**
+    """)
+
+
+@app.cell
+def _(cs, df_curated_final_no_redundancy, pl):
+    df_curated_final_no_redundancy_no_null = df_curated_final_no_redundancy.filter(
+        pl.all_horizontal(cs.numeric().is_not_null())
+    )
+
+    df_curated_final_no_redundancy_no_null
+    return (df_curated_final_no_redundancy_no_null,)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Trouver des réponses dans ce jeu de données restreint
+    """)
+
+
+@app.cell(hide_code=True)
+def _(df_curated_final_no_redundancy_no_null, mo):
+    mo.md(rf"""
+    On retire tous les pays pour lesquels tous les indicateurs non redondants retenus ne sont pas renseignés, ce afin de ne garder que des pays que l'on peut évaluer.  
+    Il y a {df_curated_final_no_redundancy_no_null.height} pays pour lesquels aucune valeur ne manque pour les indicateurs sélectionnés
+
+    L'indicateur sur les dépenses dans l'éducation est manquant pour la Chine, qui est un pays a forte dynamique et forte population, donc je le rajoute et lui attribue la médiane des {df_curated_final_no_redundancy_no_null.height} autres, pour essayer de biaiser au minimum l'étude.
+    """)
+
+
+@app.cell(hide_code=True)
+def _(alt, cs, df_curated_final, list_indicators_curated_redundancy, pl):
+    df_curated_final_no_redundancy_but_china = df_curated_final.select(
+        ["Country Name"] + list_indicators_curated_redundancy
+    ).filter(
+        ~pl.any_horizontal(cs.numeric().is_null())
+        |
+        pl.col("Country Name").str.starts_with("China")
+    )
+
+    _tmp = df_curated_final_no_redundancy_but_china.drop("Country Name").rename(
+        {
+            "Barro-Lee: Percentage of population age 15+ with secondary schooling. Total (Incomplete and Completed Secondary)":
+            "Population 15+ with (in)complete secondary schooling (%)"
+        }
+    )
+
+    width = 300
     height = 100
-    maxbins = 40
+    maxbins = 100
 
     def display_histogram_df(df: pl.DataFrame, w: float, h: float):
         charts = []
@@ -1564,16 +1634,18 @@ def _(alt, df_curated_final_no_redundancy, pl):
                     height=h
                 )
             )
-        return alt.vconcat(alt.hconcat(*charts[:2]), alt.hconcat(*charts[2:4]), alt.hconcat(*charts[4:]))
+        return alt.concat(*charts, columns=2)
 
     display_histogram_df(_tmp, width, height)
+    return (df_curated_final_no_redundancy_but_china,)
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    **Population 15-24:**
-    L'inde est à un ordre de grandeur au-dessus des autres pays, et, en dehors des grands pays comme les USA ou l'indonésie, la quasi-majorité (83) ont une population inférieure à 10 millions de jeunes en âge d'étudier au lycée ou à l'université.
+    **Population 15-64:**
+    Les pays forment une distribution de type loi puissance.  
+    L'inde et la Chine sont à un ordre de grandeur au-dessus des autres pays, et, mis à part quelques grands pays comme les USA ou l'indonésie, la quasi-majorité ont une population active inférieure à 20 millions de personnes.
 
     **Augmentation de la population:**
     A part le Qatar à plus de 6%, les pays forment une distribution pseudo-normale allant à peu près de -1 à 3.5%.
@@ -1589,40 +1661,133 @@ def _(mo):
 
     **Part du PIB représenté par les dépenses gouvernementales dans l'éducation:**
     En dehors de Cuba qui culmine à 12.8%, la distribution est pseudo-normale et présente des bugets entre 0 et 8.5% du PIB
+    """)
 
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ## Calcul du score final
-    On normalise chaque indicateur par rapport à la moyenne des pays, puis on applique un poids de :
-    - 2 pour les indicateurs du nombre de personnes cible
-    - -1 pour les indicateurs liés à l'effort du gouvernement, car plus il y a d'effort concédé par le gouvernement et moins il y a la place pour une éducation en ligne
-    - 0.5 pour l'évolution de la population qui nous donne une indication sur l'évolution du coeur de cible dans les années à venir, mais pas le stock actuel
+
+    Je calcule d'abord la population cible absolue.  
+    Pour cela, je multiplie les indicateurs de population relatifs (proportion de la population) avec le groupe de population totale retenu.
+
+    Puis je:
+    - normalise chaque indicateur, par exemple par rapport à la moyenne de l'indicateur sur tous les pays, pour éviter l'impact des différences d'échelle entre indicateurs
+    - assigne un poids à chaque valeur normalisée
+    - somme le tout pour obtenir un score final par pays
     """)
 
 
 @app.cell
-def _(cs, df_curated_final_no_redundancy, pl):
-    _tmp = df_curated_final_no_redundancy.select(
-        cs.alpha(ignore_spaces=True),
-        cs.numeric() / cs.numeric().mean()
-    ).with_columns(   
-        score = (pl.col("Barro-Lee: Percentage of population age 15+ with secondary schooling. Total (Incomplete and Completed Secondary)")
-    *
-        pl.col("Population, ages 15-24, total")) * 2
-    +
-        (pl.col("Population, ages 15-24, total") * pl.col("Internet users (per 100 people)")) * 2
-    +
-        pl.col("Government expenditure on education as % of GDP (%)") * (-1)
-    +
-        pl.col("Pupil-teacher ratio in tertiary education (headcount basis)")
-    +
-        pl.col("Population growth (annual %)") * 0.25
+def _(mo):
+    k = mo.ui.slider(0.5, 2, 0.1)
+    return (k,)
+
+
+@app.cell(hide_code=True)
+def _(k, mo):
+    mo.md(rf"""
+    **Poids attribué à chaque indicateur**
+    - Population active avec éducation secondaire partielle ou totale, et utilisant internet: k = {k}
+    - Dépenses gouvernementales dans l'éducation: **-1** (c'est un malus car ça représente une concurrence pour notre activité)
+    - Nombre d'élèves par professeur à l'université: **1** (plus c'est élevé moins les cours sont personnalisés par élève et donc plus les élèves ont des chances de vouloir prendre de cours particuliers, notamment sur internet)
+    - Evolution de la population : **0.25** (peu important pour notre phase d'expansion internationale mais important pour le développement et la pérennité notre activité sur place une fois implantés)
+    """)
+
+
+@app.cell(hide_code=True)
+def _(cs, df_curated_final_no_redundancy_but_china, pl):
+    df_curated_final_no_redundancy_but_china_agg = df_curated_final_no_redundancy_but_china.select(
+        "Country Name",
+        (pl.col("Barro-Lee: Percentage of population age 15+ with secondary schooling. Total (Incomplete and Completed Secondary)") / 100 * pl.col("Population, ages 15-64, total") * pl.col("Internet users (per 100 people)") / 100).alias("Active population (15-64) with (in)complete secondary and using internet"),
+        "Government expenditure on education as % of GDP (%)",
+        "Pupil-teacher ratio in tertiary education (headcount basis)",
+        "Population growth (annual %)",
+    ).with_columns(
+        cs.numeric().round(2)     # j'arrondi les flottants à 2 décimales pour la clarté
+    )
+    return (df_curated_final_no_redundancy_but_china_agg,)
+
+
+@app.cell(hide_code=True)
+def _(cs, df_curated_final_no_redundancy_but_china_agg, pl):
+    df_curated_final_no_redundancy_but_china_agg_norm = df_curated_final_no_redundancy_but_china_agg.select(
+        "Country Name",
+        (cs.numeric() / cs.numeric().mean()).name.suffix("_norm")
     )
 
-    _tmp
+    col = "Government expenditure on education as % of GDP (%)_norm"
+    VALEUR_CHINE = df_curated_final_no_redundancy_but_china_agg_norm[col].median()
+
+    df_curated_final_no_redundancy_agg_norm = df_curated_final_no_redundancy_but_china_agg_norm.with_columns(
+        pl.when(pl.col("Country Name").str.starts_with("China"))
+          .then(pl.col(col).fill_null(VALEUR_CHINE))
+          .otherwise(pl.col(col))
+          .alias(col)
+    )
+    return (df_curated_final_no_redundancy_agg_norm,)
+
+
+@app.cell(hide_code=True)
+def _(
+    df_curated_final_no_redundancy_agg_norm,
+    df_curated_final_no_redundancy_but_china_agg,
+    k,
+    pl,
+):
+    df_score = df_curated_final_no_redundancy_agg_norm.select(
+        score =
+        k.value * pl.col("Active population (15-64) with (in)complete secondary and using internet_norm")
+        +
+        (-1) * pl.col("Government expenditure on education as % of GDP (%)_norm")
+        +
+        1 * pl.col("Pupil-teacher ratio in tertiary education (headcount basis)_norm")
+        +
+        0.25 * pl.col("Population growth (annual %)_norm")
+    )
+
+    df_final = pl.concat(
+        [
+            df_curated_final_no_redundancy_but_china_agg,
+            df_score
+        ],
+        how='horizontal'
+    ).sort("score", descending=True)
+
+    df_final
+    return (df_final,)
+
+
+@app.cell(hide_code=True)
+def _(k, mo):
+    mo.md(rf"""
+    k = {k}
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Positionnement des 15 meilleurs candidats selon différents indicateurs**
+    """)
 
 
 @app.cell
-def _():
-    return
+def _(df_final):
+    df_final.head(15).plot.scatter(
+        x="Government expenditure on education as % of GDP (%)",
+        y="Pupil-teacher ratio in tertiary education (headcount basis)",
+        size="Active population (15-64) with (in)complete secondary and using internet",
+        color="Country Name",
+    )
+
+
+@app.cell(hide_code=True)
+def _(k, mo):
+    mo.md(rf"""
+    k = {k}
+    """)
 
 
 if __name__ == "__main__":
